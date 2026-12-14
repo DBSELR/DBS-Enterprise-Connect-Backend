@@ -1,13 +1,13 @@
 """WebSocket gateway process entrypoint: `uvicorn app.main_realtime:app`.
 
-The /ws endpoint (ticket auth, Redis fan-out on u:{employee_id}) is added in the PoC
-(Task 10) and Phase 2. Only health endpoints exist at this stage.
+Serves /ws (one-time ticket auth, Redis fan-out on u:{employee_id}).
 """
 
 from fastapi import FastAPI
 
 from app.core.health import router as health_router
 from app.core.lifespan import lifespan
+from app.realtime.gateway import router as ws_router
 
 
 def create_app() -> FastAPI:
@@ -19,6 +19,7 @@ def create_app() -> FastAPI:
         openapi_url=None,
     )
     app.include_router(health_router)
+    app.include_router(ws_router)
     return app
 
 

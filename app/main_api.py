@@ -1,7 +1,7 @@
 """REST API process entrypoint: `uvicorn app.main_api:app`.
 
-Module routers (auth, employees, conversations, ...) are mounted here under /api/v1
-as each module is implemented. Only health endpoints exist at this stage.
+Routers are mounted under /api/v1. Task 10 PoC: auth (login, ws-ticket), direct
+conversations, messages, and LiveKit call tokens.
 """
 
 from fastapi import FastAPI
@@ -10,6 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.health import router as health_router
 from app.core.lifespan import lifespan
+from app.modules.auth.router import router as auth_router
+from app.modules.calls.router import router as calls_router
+from app.modules.conversations.router import router as conversations_router
+from app.shared.errors import install_error_handler
 
 
 def create_app() -> FastAPI:
@@ -29,7 +33,11 @@ def create_app() -> FastAPI:
             allow_methods=["*"],
             allow_headers=["*"],
         )
+    install_error_handler(app)
     app.include_router(health_router)
+    app.include_router(auth_router)
+    app.include_router(conversations_router)
+    app.include_router(calls_router)
     return app
 
 

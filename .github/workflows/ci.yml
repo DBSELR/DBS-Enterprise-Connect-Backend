@@ -26,8 +26,16 @@ jobs:
     env:
       EC_IT_DATABASE_URL: postgresql+asyncpg://ec_app:ci-only-password@localhost:5432/ec_test
       EC_IT_REDIS_URL: redis://localhost:6379/0
+      EC_IT_LIVEKIT_URL: ws://127.0.0.1:7880
+      EC_IT_LIVEKIT_API_KEY: ci-key
+      EC_IT_LIVEKIT_API_SECRET: ci-only-secret-0123456789abcdef0123
     steps:
       - uses: actions/checkout@v4
+      - name: Start LiveKit (dev mode)
+        run: >
+          docker run -d --name livekit --network host
+          -e LIVEKIT_KEYS="ci-key: ci-only-secret-0123456789abcdef0123"
+          livekit/livekit-server:v1.14.0 --dev --bind 127.0.0.1 --node-ip 127.0.0.1
       - uses: astral-sh/setup-uv@v4
       - run: uv sync --frozen
       - run: uv run ruff check .

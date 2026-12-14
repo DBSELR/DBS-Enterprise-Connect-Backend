@@ -8,12 +8,27 @@ One image runs three process types (SDD ADR-01):
 | api (REST `/api/v1`) | `uvicorn app.main_api:app` | 8000 |
 | realtime (WebSocket) | `uvicorn app.main_realtime:app` | 8001 |
 | worker (Taskiq) | `taskiq worker app.main_worker:broker` | – |
+| outbox relay (PoC) | `python -m app.main_relay` | – |
 
-## Status
+## Status: Task 10 proof of concept
 
-Repository structure only (Task 9). What exists and is tested: settings loading,
-DB/Redis lifecycle, `/healthz` and `/readyz`, Alembic wiring. No business module is
-implemented yet; module folders under `app/modules/` are intentionally empty.
+Implemented and tested end to end (see `tests/`):
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/v1/auth/login` | Argon2id password check, returns a 15-minute EdDSA access token |
+| `POST /api/v1/auth/ws-ticket` | One-time 30-second WebSocket ticket (Redis, GETDEL) |
+| `POST /api/v1/conversations/direct` | Get or create the single DM between two employees |
+| `POST /api/v1/conversations/{id}/messages` | Send: per-conversation `seq`, idempotent on `client_msg_id`, outbox row in the same transaction |
+| `GET /api/v1/conversations/{id}/messages?after_seq=` | Ordered catch-up |
+| `POST /api/v1/conversations/{id}/call-token` | 10-minute LiveKit token scoped to the conversation's room |
+| `WS /ws?ticket=` (realtime) | Receives `message.created` frames via outbox relay → Redis `u:{id}` |
+
+PoC limits, by design (full versions are in the phase plan): no refresh tokens, lockout
+or rate limits yet (Phase 1); direct conversations only (Phase 2); the relay polls every
+100 ms as its own process (moves into the worker with LISTEN/NOTIFY in Phase 2); the call
+token is not yet a call lifecycle (Phases 5–6). Employees are created with
+`python -m app.cli create-employee` until the admin console exists.
 
 ## Layout
 
@@ -28,7 +43,8 @@ app/
   shared/        cross-cutting helpers (errors, pagination, ids)
 migrations/      Alembic (async)
 tests/unit       no external services
-tests/integration  needs PostgreSQL + Redis (EC_IT_* variables)
+tests/integration  needs PostgreSQL + Redis (EC_IT_DATABASE_URL, EC_IT_REDIS_URL);
+                   LiveKit test also needs EC_IT_LIVEKIT_URL/_API_KEY/_API_SECRET
 docker/Dockerfile
 ```
 
@@ -43,6 +59,7 @@ uv sync
 uv run uvicorn app.main_api:app --reload
 uv run pytest
 uv run alembic upgrade head
+EC_NEW_PASSWORD='...' uv run python -m app.cli create-employee --email a@example.com --name Asha
 ```
 
 ## Rules
