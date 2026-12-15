@@ -31,6 +31,19 @@ class Settings(BaseSettings):
     livekit_api_secret: SecretStr
     livekit_token_ttl_seconds: int = 600
 
+    # Calls (Phase 0): how long an invite rings before it ends as no_answer.
+    call_ring_seconds: int = 45
+
+    # Apple Push Notification service, VoIP pushes (SDD ADR-15). All optional: when the
+    # key is not set, iOS call pushes are not sent and the reason is logged.
+    apns_key_p8: SecretStr | None = None  # contents of AuthKey_XXXX.p8
+    apns_key_id: str | None = None
+    apns_team_id: str | None = None
+    apns_bundle_id: str | None = None  # VoIP topic is "<bundle id>.voip"
+
+    # Firebase Cloud Messaging HTTP v1: the service-account JSON, as one string.
+    fcm_service_account_json: SecretStr | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

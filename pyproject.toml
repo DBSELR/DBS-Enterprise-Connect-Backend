@@ -18,6 +18,7 @@ dependencies = [
   "taskiq-redis>=1.0",
   "structlog>=24.4",
   "livekit-api>=2.0.1",
+  "httpx[http2]>=0.28",
 ]
 
 [dependency-groups]

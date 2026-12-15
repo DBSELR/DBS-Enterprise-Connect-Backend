@@ -13,6 +13,8 @@ from app.core.lifespan import lifespan
 from app.modules.auth.router import router as auth_router
 from app.modules.calls.router import router as calls_router
 from app.modules.conversations.router import router as conversations_router
+from app.modules.devices.router import router as devices_router
+from app.modules.employees.router import router as employees_router
 from app.shared.errors import install_error_handler
 
 
@@ -38,6 +40,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(conversations_router)
     app.include_router(calls_router)
+    app.include_router(devices_router)
+    app.include_router(employees_router)
     return app
 
 

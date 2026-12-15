@@ -42,7 +42,10 @@ async def _clean_db() -> None:
     engine = make_engine(str(get_settings().database_url))
     async with engine.begin() as conn:
         await conn.execute(
-            text("TRUNCATE messages, conversation_members, conversations, outbox_events, employees")
+            text(
+                "TRUNCATE calls, devices, messages, conversation_members, conversations, "
+                "outbox_events, employees"
+            )
         )
     await engine.dispose()
 
